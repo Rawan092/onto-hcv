@@ -1,0 +1,644 @@
+ONTO-HCV CODEBOOK
+=================
+
+The fixed sheet that turns a source document into facts of Onto-HCV. It says which
+words in a document allow which ontology term. Parts 1 to 4 are the rules. Parts 5 to 9 list every
+term a coder may use, with its meaning taken from the ontology itself. The term lists come from the
+ontology and from no case.
+
+PART 1. THE FIVE RULES
+======================
+
+A1.  Assert only what the document states. Nothing is added from general knowledge of such systems.
+     (a) An element, a person or a relation is coded only where the document names it or describes
+         it in its own words.
+     (b) Stated function clause. Where the document states that the system performs a function, and
+         that function cannot take place without a certain kind of element, one element of that
+         kind is coded for the function, with the sentence that states the function as its quote.
+         A measurement that the system acts on needs a sensing device. A physical change that the
+         system makes needs an actuating device. The element is flagged as a coder judgment, and
+         the note says that the document does not name it. No other property of the element is
+         coded unless the document states it.
+     (c) Where the document names no person or party for a relation, such as who gave an access
+         right, the relation is not coded. It is noted as "not coded".
+
+A2.  Record a quote for every assertion, with its page or paragraph. No quote, no assertion.
+
+A3.  A control is recorded as present, absent, or not assessable.
+     (a) The document says the control is in place: record it as present.
+     (b) The document says the control is missing: record it as absent.
+     (c) The document does not discuss that control area at all: write nothing and mark it "not
+         assessable".
+     (d) List clause. Where the document lists the measures in place for a control area, a control
+         that is not in that list is recorded as absent, even if the document adds that other
+         measures exist elsewhere without naming them. Say each time whether (c) or (d) applies.
+     (e) General sentence clause. A general sentence that a system had no security at all is not
+         enough by itself to record a control as absent. A control area is recorded as absent only
+         where the document also discusses that area in its own words. Otherwise the area is "not
+         assessable".
+     (f) Meaning clause. A control is present only where what the document describes meets the
+         meaning of the control in Part 8. A tick, a "yes" or a general statement is not enough. An
+         action done by chance does not show a required task. A measure that is general for the
+         whole organization, or older than the system, does not show a control tied to this system.
+         In these cases the control is recorded as absent, and the note gives the other reading.
+
+A4.  One element for one real thing. One login used on many machines is one authentication
+     mechanism. People the document does not tell apart are one individual. Role names that the
+     document uses for the same work are one role. Parts of a system that differ in how they are
+     watched or how long data is kept are separate elements. Where one sentence names two places
+     that data goes to, both are coded as destinations of one flow.
+
+A5.  If a sentence allows two readings, record both and flag it as a coder judgment. Do not decide
+     quietly. One reading is asserted in the facts and the other is written in the note. The
+     reading that is asserted is chosen in this order.
+     (a) Author and reported speaker. A document may report what a person said and also give the
+         account of its author. A reported statement is coded as a fact unless the account of the
+         author contradicts it. Where the two disagree, the account of the author is asserted.
+     (b) Meaning of the term. The reading whose words meet the meaning of the term in Parts 5 to 8
+         is asserted. Where the words meet the meaning of a general class and not of a more
+         specific one, the general class is coded.
+     (c) Where clauses (a) and (b) do not decide, the reading closer to the exact words of the
+         document is asserted.
+     The note always says which clause decided and what the facts would be under the other reading.
+
+PART 2. HOW TO CODE A DOCUMENT
+==============================
+
+1.  Read the whole document once without coding.
+2.  Go through Parts 5 to 9 term by term. For each term, look for the words of the document that
+    match its meaning. Do not start from a vulnerability and look for facts that would support it.
+3.  For each match, create or reuse an individual (rule A4) and record: the term, the value, the
+    page, and the exact words.
+4.  Record controls last, one control area at a time, using the three states of rule A3. For each
+    control that the document mentions, first read its meaning in Part 8, then apply clause (f).
+5.  Write a note on every judgment (rule A5) and on everything left out: "not assessable", "not
+    coded", or "no term" when the ontology has no term for what the document says.
+6.  Write the result you expect in a separate file. Only then run the reasoner.
+7.  Never type an individual into a class marked INFERRED in Part 5, and never record a threat
+    category. The reasoner does both.
+
+PART 3. HOW A FACT IS WRITTEN DOWN
+==================================
+
+Each individual gets one block:
+
+  INDIVIDUAL: <name>
+    TERM class: <class>
+        source p.<page>: "<exact words>"
+        note   <only where a judgment was made>
+    TERM <property>: <value>
+        source p.<page>: "<exact words>"
+    ABSENT control: <control>          (rule A3, clause b, d, e or f)
+        source p.<page>: "<exact words>"
+    NOT ASSESSABLE: <term>, with the reason
+    NOT CODED: <term>, with the reason
+    NO TERM: <words of the document that the ontology cannot express>
+
+In the ontology file, a control that is present is written with mitigatedBy or monitoredBy (Part 8
+says which). A control that is absent is written as a negative assertion on mitigatedBy. Where a
+whole family of controls is absent, one statement "mitigatedBy max 0 <family>" is written. A control
+that is not assessable is not written at all.
+
+PART 4. DECISION TREES
+======================
+
+Automation level of a service. Ask in order and stop at the first answer. Quote the sentence.
+
+1.  Does the system perform an action that changes something physical, or changes a record or
+    entitlement of a person? No: do not code a level.
+2.  Does a person approve each single action before it happens? Yes: Automation_Low.
+3.  Does the document describe the staff role as watching, reviewing afterwards, or stepping in only
+    when something goes wrong? Yes: Automation_High.
+4.  Does the document use words such as automatic, automated, unattended or self adjusting for this
+    system? Yes: Automation_High. No: not assessable.
+
+Permission scope of a mobile application.
+
+    List the device permissions the application asks for, from its store listing, privacy notice or
+    manifest. List the functions the document says the service performs. If at least one permission
+    supports no stated function: PermissionScope_BeyondPurpose. Otherwise: PermissionScope_Minimal.
+    If the document gives no permission list: record nothing, "not assessable".
+
+Outside party or contracted provider.
+
+    If the party is contracted and its identity is managed by the system owner: ThirdPartyProvider
+    or one of its kinds. If the system does not manage who the party is: ExternalParty.
+
+PART 5. CLASSES
+===============
+
+Format: CLASS (parent). Meaning. Use the most specific class the words of the document support.
+Classes marked INFERRED are filled by the reasoner only.
+
+
+PEOPLE AND ORGANIZATIONS
+------------------------
+
+- ExternalParty (Actor). A party outside the city system whose identity the system does not manage.
+  The absence of managed identity, rather than organisational status, is what distinguishes this
+  class from ThirdPartyProvider.
+- Organization (Actor). A legal entity involved in a city system, never a natural person.
+  - EcosystemPartner (Organization). An entity directly involved in the planning, design,
+    implementation or operation of a city system, following the stakeholder definition in
+    CGSC-1:2024.
+    - AcademicInstitution (EcosystemPartner). A university or research body taking part in the city
+      ecosystem.
+    - GovernmentOrganization (EcosystemPartner). A public body, whether the city itself or another
+      authority it works with.
+    - NonProfitOrganization (EcosystemPartner). A charity or community body taking part in the city
+      ecosystem.
+    - PrivateSectorOrganization (EcosystemPartner). A commercial company taking part in the city
+      ecosystem.
+  - Regulator (Organization). An entity responsible for creating, disseminating and enforcing
+    policies and regulations governing city development and operation, following the stakeholder
+    definition in CGSC-1:2024.
+  - ThirdPartyProvider (Organization). A specialised entity or vendor supplying services and
+    technologies to a city system, following the stakeholder definition in CGSC-1:2024. Distinct
+    from ExternalParty: a third-party provider is contracted and its identity is managed.
+    - CloudServiceProvider (ThirdPartyProvider). A supplier hosting city services or city data on
+      infrastructure it runs.
+    - IoTVendor (ThirdPartyProvider). A supplier of connected devices used in the city.
+    - ManagedServiceProvider (ThirdPartyProvider). A contractor running or maintaining part of the
+      city system on the city's behalf.
+- User (Actor). A natural person interacting with city systems.
+  - Citizen (User). An individual who interacts with city infrastructure and services as a recipient
+    of those services, following the stakeholder definition in CGSC-1:2024. Not inherently
+    vulnerable; vulnerability depends on subtype.
+    - Child (Citizen). A person under the age of majority, who cannot give meaningful consent.
+    - SeniorCitizen (Citizen). An older citizen, for whom reduced sensory, motor or cognitive
+      capability may be assumed for the purposes of accessibility assessment.
+  - CityOperator (User). A trained member of city staff operating city systems. Also the insider
+    role in the unconstrained insider access condition. Not classified as a vulnerable user.
+  - DecisionMaker (User). A person who acts on the output of a city system to take or approve a
+    decision affecting others. A kind of user, not a value list.
+  - VulnerableUser (User)  [INFERRED, never typed by hand]. A person who carries at least one
+    recorded vulnerability factor. Any kind of user may be vulnerable, including a city operator,
+    and a person may carry several factors at once.
+
+SYSTEM ELEMENTS
+---------------
+
+- AccessGrant (SystemElement). A granted access right, reified so that the insider access and access
+  review conditions share one model and no condition refers to a person's intent.
+- Asset (SystemElement). A system element that can be exposed to a threat. Elements outside this
+  class, namely interfaces, authentication mechanisms, access grants and physical entry points, hold
+  the enabling state; the exposure rules transfer the threat to the asset behind them.
+  - ComputePlatform (Asset). Storage and computing capacity supporting city services, whether
+    locally hosted or provided as a cloud service.
+  - Data (Asset). Module grouping the data-related elements of a described city: data in motion,
+    data at rest, and the categories used to describe both. Membership indicates module rather than
+    kind, since a flow is an occurrence and a category is a type.
+    - DataCategory (Data). A type of data exchanged or stored, such as health, location or biometric
+      data. An open vocabulary: further categories may be added without amending an enumeration
+      axiom.
+      - HighSensitivityDataCategory (DataCategory)  [INFERRED, never typed by hand]. Inferred. Data
+        categories assessed as carrying high sensitivity. Health data and biometric data processed
+        for identification are special categories of personal data under Article 9 of Regulation
+        (EU) 2016/679. Financial data and location data are not Article 9 categories; their
+        classification here follows sectoral practice in critical urban services, where re-
+        identification and physical tracking risk are material.
+    - DataFlow (Data). Movement of data between system elements or parties.
+      - HighRiskFlow (DataFlow, HighSensitivityFlow)  [INFERRED, never typed by hand]. A high
+        sensitivity flow that also crosses a trust boundary. Defined so that every such flow in a
+        described city can be listed in one query.
+      - HighSensitivityFlow (DataFlow)  [INFERRED, never typed by hand]. A data flow carrying at
+        least one high sensitivity data category, wherever it goes. Defined so that every such flow
+        in a described city can be listed in one query.
+      - UserInputFlow (DataFlow)  [INFERRED, never typed by hand]. A data flow whose origin is a
+        person. Inferred from the recorded source, never typed by hand.
+    - DataStore (Data). A storage component holding city data.
+  - Device (Asset). A physical computing device in the city system.
+    - IoTDevice (Device). A device operating without a person present once installed. Subtypes are
+      distinguished by the kind of consequence a failure produces.
+      - ActuatingDevice (IoTDevice). An IoT device that effects a physical change. Failure produces
+        a physical rather than an informational consequence. Examples include barriers, traffic
+        signals and locks.
+      - GatewayDevice (IoTDevice). An IoT device that aggregates and forwards data from other
+        devices. Its configuration is typically delegated to an installer or operator.
+      - SensingDevice (IoTDevice). An IoT device that captures data about people or the environment
+        without requiring an action from the person captured. Examples include cameras, microphones
+        and air quality sensors.
+    - UserEndpoint (Device). A device a person operates directly. Subtypes are distinguished by who
+      holds responsibility for the state of the device.
+      - OperatorWorkstation (UserEndpoint). An endpoint used by trained city staff in a controlled
+        environment, such as a control room console or dispatch desk.
+      - PersonalDevice (UserEndpoint). An endpoint owned and configured by the citizen rather than
+        by the city. On such devices the city controls no state, so the enabling condition moves to
+        the interface or the service.
+      - SharedEndpoint (UserEndpoint). An endpoint used by many people in succession, where
+        responsibility for its state rests with no single user. Examples include public service
+        kiosks and library terminals.
+  - NetworkInfrastructure (Asset). Local and core network infrastructure carrying city traffic.
+    - PublicAccessNetwork (NetworkInfrastructure). A network offered for public use, which a citizen
+      personally decides whether to join. The judgment made by the person is structurally comparable
+      to the visual judgment of a domain name, and the class is present so that this may be
+      represented in an extended taxonomy.
+  - OTInfrastructure (Asset). Operational technology and physical city infrastructure controlling
+    utilities, transport and public services. The component class whose compromise yields a safety
+    consequence rather than an informational one.
+  - RestrictedArea (Asset). A physical area to which access is restricted.
+  - Service (Asset). A city system component providing a service. Subtypes are distinguished by the
+    kind of demand the service places on a person, not by their position in the technical
+    architecture, which is recorded by hasTechnicalFunction.
+    - AIService (Service). A city service whose output depends on a learned model.
+      - EmotionRecognitionService (AIService). An AI service that infers emotional state from
+        citizen input such as facial image, voice or text.
+    - ClosedLoopService (Service)  [INFERRED, never typed by hand]. Inferred. A service that
+      receives readings from a sensing device and sends commands to an actuating device, so it can
+      act on the physical world without a person in between. Derived from the data flows, never
+      typed by hand. The unmonitored automation and missing manual override conditions read this
+      class, not the typed automation level.
+    - DecisionLoopService (Service)  [INFERRED, never typed by hand]. Inferred. A service that takes
+      data held in the system, produces a decision with consequential effect on a person, and
+      presents that decision to a person who acts on it. The human is the last step of the loop,
+      where a closed loop service ends at a device. Derived from the data flows and the recorded
+      decision impact, never typed by hand. SystemElement is the input class because persons are
+      modelled under Actor and excluded from it, so the clause says the service decides from system
+      data rather than relaying a human instruction. A sibling of ClosedLoopService and not a parent
+      or child of it: a closed loop sends to an actuating device, which is not a user, and carries
+      no decision impact. Vocabulary only: no condition reads this class. It names the
+      second topology of automation, acting through a person rather than through equipment, so that
+      the gap in the taxonomy can be stated precisely.
+    - OperationsCenter (Service). An integrated operations centre from which city systems are
+      monitored and directed. Distinguished from other services in that no citizen uses it: its
+      users are trained staff supervising automation.
+    - ParticipationService (Service). A service through which citizens take part in a collective
+      decision, such as participatory budgeting, consultation or petition.
+- AuthenticationMechanism (SystemElement). A mechanism that verifies the identity of a person for a
+  service.
+- AuthenticationTask (SystemElement). A task an authentication mechanism requires a person to
+  perform.
+  - ActiveUserTask (AuthenticationTask). A task in which the person must perform a physical or
+    perceptual action correctly for a sensor to read. Every member is a learned-model capture. A
+    task decided by rule-based logic, such as entering a credential, is not one of these. This class
+    carries the AI-based requirement of the limited authentication involvement condition, so a
+    subclass decided by rule-based logic must not be added here.
+    - GuidedBiometricCapture (ActiveUserTask). A biometric sample the person must present in a
+      guided way, such as holding still for a camera or placing a finger on a reader.
+    - LivenessCheck (ActiveUserTask). A step proving a live person is present, such as blinking or
+      turning the head when asked.
+    - PhraseRepetition (ActiveUserTask). A step requiring the person to say or type a given phrase.
+  - CredentialEntry (AuthenticationTask). Entry of a human-chosen secret. Decided by rule-based
+    logic and not by a learned model, and therefore a sibling of the active and passive user tasks
+    rather than a member of either.
+  - PassiveUserTask (AuthenticationTask). An authentication task that runs without effort or
+    attention from the person being authenticated. Contrasts with an active user task, which
+    requires the person to perform a step.
+    - BehaviouralSignalCheck (PassiveUserTask). A check of background behavioural signals, with no
+      user action.
+    - DeviceTokenCheck (PassiveUserTask). A check of a token held by the person's device, with no
+      user action.
+    - PassiveBiometricCapture (PassiveUserTask). A biometric sample taken without the person
+      performing a step.
+- Interface (SystemElement). An interaction surface of a service.
+  - MobileApp (Interface). A smartphone or tablet application through which a citizen reaches a city
+    service. Distinguished from a self-service portal on two axes. On operability, reduced screen
+    area, small touch targets and dependence on platform accessibility settings intensify the
+    participatory interface condition. On privacy, the application requests device permissions such
+    as location, camera, microphone and contacts, so the dominant concerns are permission scope and
+    disclosure rather than operability alone. Boundary: a mobile application and a self-service
+    portal are two delivery channels for one service; the channel actually used by the citizen is
+    the one asserted.
+  - PrivacySettingsPanel (Interface). A user-configurable privacy settings surface. Boundary: a
+    panel within a mobile application or self-service portal, never the application as a whole.
+  - SelfServicePortal (Interface). A web application a citizen operates directly to complete a task,
+    such as a permit, payment, appointment or complaint.. Does not carry the domain access
+    condition, which belongs to the web access channel because here Concerns what the user does
+    after arriving, not how the user got there.
+  - WebAccessChannel (Interface). A browser route through which users reach a service: the address
+    or domain name a person types, clicks or scans. Concerns how the user arrives, not what the user
+    does after arriving. Boundary: this class is the door, SelfServicePortal is the room behind it.
+- PhysicalEntryPoint (SystemElement). A door, gate or barrier controlling entry to an area. Physical
+  entities are within scope per ISO/IEC 30141.
+- TrustBoundary (SystemElement). A boundary between zones of differing trust.
+
+The condition classes (the classes whose name ends in Condition) are the vulnerabilities. They are
+never typed by hand. The reasoner places an element in them from the facts recorded with this
+codebook.
+
+PART 6. PROPERTIES
+==================
+
+Format: PROPERTY, from the kind of thing it is recorded on, to the kind of value. Meaning. Record a
+property only in the direction the document states it; the reasoner derives the inverse.
+
+- configuredBy, from SystemElement, to User. The person to whom the security configuration of an
+  asset is delegated.
+- controlsEntryTo, from PhysicalEntryPoint, to RestrictedArea. The area a person passes into through
+  this entry point.
+- crossesBoundary, from DataFlow, to TrustBoundary. A trust boundary the data flow passes through.
+- decisionMechanism, from AuthenticationMechanism, to DecisionMechanism  [one value only]. How the
+  authentication mechanism reaches its decision, by learned model or by rule based logic.
+- grantedBy, from AccessGrant, to User. The person whose judgment granted the access right.
+- grantedTo, from AccessGrant, to User  [inverse of holdsGrant]. The person who holds the access
+  this grant gives.
+- grantsAccessTo, from AccessGrant, to SystemElement. The asset reached through the access right.
+- hasAccessScope, from AccessGrant, to AccessScope  [one value only]. How much the access grant
+  gives, ordinary or privileged.
+- hasAutomationLevel, from Service, to AutomationLevel  [one value only]. How much of the service's
+  work runs without a person acting.
+- hasConfigState, from Device, to DeviceConfigState  [one value only]. Whether the device still runs
+  the configuration it shipped with.
+- hasConsequenceType, from Asset, to ConsequenceType. The kind of harm that follows if the asset is
+  compromised. Recorded on the asset rather than on a condition, because the same threat category
+  carries different consequences depending on what it reaches.
+- hasDataCategory, from DataFlow, to DataCategory. A category of data the flow carries.
+- hasDecisionImpact, from Service, to DecisionImpact  [one value only]. How far a decision taken by
+  the service reaches for the person it is about.
+- hasDestination, from DataFlow, to Actor or SystemElement  [inverse of receivesFlow]. The element
+  or party the data flow arrives at.
+- hasInterface, from Service, to Interface  [inverse of interfaceOf]. A surface through which people
+  reach this service.
+- hasPermissionScope, from Interface, to PermissionScope  [one value only]. Whether the device
+  permissions held by an application are limited to those its service function requires. Assessed
+  against declared purpose, following the same pattern as access scope on a grant.
+- hasPrivacyConfig, from Service, to PrivacyConfigType  [one value only]. The privacy configuration
+  the service is currently running on.
+- hasSource, from DataFlow, to Actor or SystemElement  [inverse of sendsFlow]. The element or party
+  the data flow originates from.
+- hasTechnicalFunction, from SystemElement, to TechnicalFunction. The technical function performed
+  by a system element within the reference technical architecture of CGSC-1:2024 Figure 1. The
+  domain is SystemElement rather than Asset because interfaces and gateways are architectural
+  components in that reference, corresponding to components 8 and 9, although they are not
+  themselves targets of a threat. Supports reporting of architectural coverage. Descriptive.
+- hasVulnerabilityFactor, from User, to VulnerabilityFactor. A reason why the person is more exposed
+  to harm when using a city system.
+- holdsAuthority, from User, to Authority. Something the person is permitted to decide or cause. An
+  authority is held by a person and points at no system element, which distinguishes it from an
+  access grant: a person may hold an authority with no system access, and may hold system access
+  carrying no authority.
+- holdsGrant, from User, to AccessGrant  [inverse of grantedTo]. An access grant this person holds.
+  Reads the grant from the person's side.
+- interactsWith, from User, to SystemElement  [inverse of usedBy]. An element the person uses.
+- interfaceOf, from Interface, to Service  [inverse of hasInterface]. The service this surface gives
+  people access to.
+- makesAutomatedDecisionAbout, from Service, to User. A person about whom the service decides with
+  no person in the loop.
+- mitigatedBy, from SystemElement, to ControlType. A control that removes the enabling state on this
+  element. Only this property is read by a condition definition, and only this property is closed
+  when a case is coded. A judgment that a control is absent is recorded on the individual, either as
+  a negative property assertion naming the control, or, where a condition tests a control family, as
+  a maximum cardinality of zero on that family. Both forms leave the controls that are present
+  untouched.
+- monitoredBy, from SystemElement, to ControlType. A governance control that watches or assures this
+  element. A control attached through monitoredBy never closes a vulnerability. In one definition,
+  the unmonitored automation condition, its presence contributes to one, because a design offering
+  automatic warning in place of required watching is itself the condition. Recorded for reporting
+  elsewhere.
+- operatedBy, from Asset, to User  [inverse of operates]. The person responsible for running or
+  overseeing this element.
+- operates, from User, to Asset  [inverse of operatedBy]. An element the person is responsible for
+  running or overseeing.
+- protects, from AuthenticationMechanism, to SystemElement. An element whose access this
+  authentication mechanism guards.
+- providedBy, from SystemElement, to Organization. The organisation that supplies or operates a
+  system element on behalf of the city. The domain is SystemElement rather than Asset, since
+  interfaces and authentication mechanisms may also be supplied by a third party. Descriptive.
+- receivesFlow, from Actor or SystemElement, to DataFlow  [inverse of hasDestination]. A data flow
+  that arrives at this element or party.
+- requiresTask, from AuthenticationMechanism, to AuthenticationTask. A task the mechanism requires a
+  person to perform.
+- sendsFlow, from Actor or SystemElement, to DataFlow  [inverse of hasSource]. A data flow that
+  originates at this element or party. Named inverse of hasSource, and the counterpart of
+  receivesFlow. It lets a definition avoid an inverse property expression.
+- storesDataCategory, from DataStore, to DataCategory. A category of data held in this store.
+- usedBy, from SystemElement, to User  [inverse of interactsWith]. The person who uses this element.
+- allowsRemovableMedia, from UserEndpoint, to boolean. An observable device capability, namely an
+  open port accepting removable media. Not a behavioural indicator.
+- dataRetentionPeriod, from DataStore or Service, to integer[>= 0]. Retention period in days. An
+  optional refinement of the unmanaged disposal condition. Descriptive.
+
+Never recorded by hand: enablesThreatCategory (the reasoner assigns threats), categorySensitivity
+and belongsToControlDomain (fixed in the ontology).
+
+Not coded from a document: hasVerificationCount (from PhysicalEntryPoint, to integer) and
+hasOccupantCount (from RestrictedArea, to integer). Both are counts recorded while a system runs.
+They are terms of the ontology, but a system description does not hold them.
+If a document does report such counts, mark them "not coded" and note the words.
+
+PART 7. FIXED VALUES
+====================
+
+AccessScope. Scope of an access grant, assessed against operational need.
+    - Scope_Privileged: The grant gives rights beyond ordinary use, such as administration.
+    - Scope_Standard: The grant gives ordinary use rights only.
+
+Authority. Something a person is permitted to decide or cause, independent of any system access they
+may also hold. A person may hold more than one at the same time. Being a system administrator is
+not an authority. Record it as an access grant with hasAccessScope Scope_Privileged.
+    - Authority_AccessGranting: Can give or extend access to another person.
+    - Authority_DataRelease: Can send personal data outside the organisation.
+    - Authority_OperationalControl: Can change a physical setting or a live parameter.
+    - Authority_PaymentRelease: Can cause money to move.
+
+AutomationLevel. Degree of automation of a service.
+    - Automation_High: Most of the service's work runs without a person acting. This value is
+      descriptive. The reasoner does not read it. It reads the data flows: where readings flow from
+      a sensing device to the service, and commands flow from the service to an actuating device,
+      with no person in between, the reasoner derives a closed loop. So code both flows wherever
+      the document states them.
+    - Automation_Low: A person acts at each significant step.
+
+ConsequenceType. The kind of harm following compromise of an asset. Distinct from DecisionImpact,
+which concerns the effect of an automated decision on a person.
+    - Consequence_Financial: Harm to a person's money or financial standing.
+    - Consequence_Operational: Interruption or degradation of a city service, without direct
+      physical or privacy harm.
+    - Consequence_Privacy: Harm to a person's privacy.
+    - Consequence_Safety: Physical harm to persons.
+
+DecisionImpact. Whether an automated decision has consequential effect on a person. A value list of
+how far a decision reaches, not a person.
+    - Impact_Consequential: The decision changes a person's rights, money, access or record.
+    - Impact_Routine: The decision has no lasting effect on the person.
+
+DecisionMechanism. How an authentication mechanism reaches a decision: by a learned model or by
+fixed rule-based logic. A value list of ways a decision is reached, not a person.
+    - LearnedModel: The mechanism decides using a model trained on data.
+    - RuleBasedLogic: The mechanism decides using rules written by a person.
+
+DeviceConfigState. A value list saying whether a device still runs the configuration it shipped
+with.
+    - Config_Customized: The device configuration was changed after installation.
+    - Config_ShippedDefault: The device still runs the configuration it shipped with.
+
+PermissionScope. Whether the device permissions held by an application are limited to those required
+by its service function. Assessed against declared purpose, consistent with the data minimisation
+principle in Article 5(1)(c) of Regulation (EU) 2016/679.
+    - PermissionScope_BeyondPurpose: The application holds permissions wider than its stated purpose
+      needs.
+    - PermissionScope_Minimal: The application holds only the permissions its stated purpose needs.
+
+PrivacyConfigType. Privacy_Default denotes shipped vendor settings untouched by the user, which is
+the state the permissive default privacy condition detects. Privacy_Custom denotes settings adjusted
+by the user. Privacy_ByDefault denotes protective settings applied from the outset, in the sense of
+Article 25 of Regulation (EU) 2016/679.
+    - Privacy_ByDefault: The service starts from the most protective privacy setting.
+    - Privacy_Custom: The person has chosen the privacy setting themselves.
+    - Privacy_Default: The service is still running the permissive setting it shipped with.
+
+TechnicalFunction. The four technical functions of the reference technical architecture in
+CGSC-1:2024 Figure 1. Recorded with hasTechnicalFunction. Descriptive.
+    - Function_DataConsumption: The element uses data to deliver something.
+    - Function_DataGenerationAcquisition: The element produces or collects data.
+    - Function_DataInterfacingTransit: The element carries data between other elements.
+    - Function_DataStorageComputing: The element holds or processes data.
+
+VulnerabilityFactor. A recorded reason why a person is more exposed to harm when using a city
+system. A person may carry more than one factor at the same time.
+    - Factor_Age_Child: The person is a child.
+    - Factor_Age_Senior: The person is an older adult.
+    - Factor_Disability: The person has a disability that affects how they use the system.
+    - Factor_LowDigitalSkill: The person has limited digital skill or experience.
+    - Factor_LowTrustScore: The person carries a low trust or reputation score assigned by a city
+      system, which changes how the system treats them.
+
+DataCategory (the five categories of data).
+    - BehavioralData: Data about what a person does, such as movement, activity or patterns of use.
+    - BiometricData: A special category of personal data under Article 9 of Regulation (EU) 2016/679
+      where processed for the purpose of unique identification.
+    - FinancialData: Not an Article 9 special category. Classified as high sensitivity on the basis
+      of direct financial harm following disclosure.
+    - HealthData: A special category of personal data under Article 9 of Regulation (EU) 2016/679.
+    - LocationData: Not an Article 9 special category. Classified as high sensitivity on the basis
+      of re-identification and physical tracking risk in urban environments.
+
+TrustBoundary (the three boundaries a data flow can cross).
+    - CitizenToService: The line between a person and a city service they reach.
+    - ServiceToCloud: The line between a city service and infrastructure a supplier runs.
+    - ServiceToThirdParty: The line between a city service and a party outside the city.
+
+PART 8. CONTROLS
+================
+
+A control is recorded on the element it protects. Controls in list 8.1 remove a weakness: record
+them with mitigatedBy when present, and as ABSENT when the document says they are missing (rule A3).
+Controls in list 8.2 only watch or reduce exposure: record them with monitoredBy when present, and
+never as absent.
+
+8.1 Recorded with mitigatedBy
+
+    - AccessibleCapture: A capture step designed so a person with limited ability can complete it.
+    - AccessibleInterfaceDesign: An interface designed so a person with limited ability can use it.
+    - ActiveMonitoringTask: A named task in the workflow requiring a person to watch the system
+      while it runs.
+    - AntiTailgatingBarrier: A physical barrier letting only one person through for each admission.
+    - AuthoritativeSupportChannel: A single published route people are told to use, so an unexpected
+      approach can be checked against it.
+    - DeviceControlPolicy: An enforced policy over what may be connected to a device.
+    - DomainVerification: Technically enforced checking of the domain a person is sent to, such as a
+      managed allowlist or managed resolution.
+    - EquivalentAccessibleAlternative: A different route to the same outcome for a person who cannot
+      complete the standard one.
+    - ForcedSecureSetup: A mechanism preventing operation until the shipped configuration has been
+      changed.
+    - HumanReview: A person reviews the decision before it takes effect.
+    - LeastPrivilegeEnforcement: Enforcement that a grant gives no more than the holder's work
+      needs.
+    - ManualOverride: A means by which a person can stop or take control of an automated service.
+    - MultiFactorAuthentication: A second factor required beyond the password.
+    - PartyIdentityVerification: Checking that the other party is who they claim to be.
+    - PasswordStrengthEnforcement: An enforced rule on how strong a password must be.
+    - PeriodicAccessReview: A repeating check of whether the people holding access still need it.
+    - RetentionLimitEnforcement: Enforcement that data is not kept beyond its stated period.
+    - SecureDisposalProcedure: A stated procedure for destroying data or media at end of life.
+    - SupervisedDelegation: A named person may complete the step for the user, under supervision.
+    - UnderstandablePurposeNotice: A notice telling the person, in terms they can follow, why the
+      data is being taken and what will happen to it.
+
+8.2 Recorded with monitoredBy
+
+    - AnomalyAlerting: An automatic warning when the system behaves unusually.
+    - AwarenessPreparation: Training and briefing so people know what to expect and what to
+      question.
+    - ChallengeProcedure: A stated procedure for challenging a person who is not recognised.
+    - CloudSecurityBaseline: Corresponds to CGSC-1:2024 subdomain 4-2, cloud computing and hosting
+      cybersecurity.
+    - ConsentMechanism: A mechanism through which the person gives or withholds consent for the
+      processing described.
+    - ContinuityPlan: Corresponds to CGSC-1:2024 subdomain 3-1, resilience aspects of business
+      continuity management. Exposure-reducing with respect to the missing manual override
+      condition: a documented procedure does not restore operator control in real time, and
+      therefore attaches through monitoredBy.
+    - DefinedRoleAssignment: Corresponds to CGSC-1:2024 subdomain 1-4, cybersecurity roles and
+      responsibilities.
+    - EntrySurveillance: Cameras or logging covering a physical entry point.
+    - GuidedConfiguration: Step by step help for the person setting a device up.
+    - GuidedPrivacySetup: Step by step help for the person choosing privacy settings.
+    - HardenedOverridePath: A protected route by which an operator can take control.
+    - InsiderActivityMonitoring: Watching what people who hold access actually do.
+    - InterfaceAlert: A warning shown to the person at the moment of risk.
+    - MediaScanning: Checking removable media before its contents are used.
+    - MinimizationPrompt: A prompt asking the person to share only what is needed.
+    - PeriodicSecurityAudit: Corresponds to CGSC-1:2024 subdomain 1-8, periodical cybersecurity
+      review and audit. Broader in scope than periodic access review.
+    - PermissionMinimisation: A supplier requirement or vetting process limiting the device
+      permissions an application may request. Exposure-reducing rather than blocking: a process does
+      not guarantee the resulting permission scope, so it attaches through monitoredBy.
+    - PersonnelScreening: Corresponds to CGSC-1:2024 subdomain 1-9, cybersecurity in human
+      resources. Likelihood-reducing with respect to the unconstrained insider access condition:
+      screening does not remove privileged access, and therefore attaches through monitoredBy.
+    - RiskAssessmentProcess: Corresponds to CGSC-1:2024 subdomain 1-5, cybersecurity risk
+      management.
+    - SecureDevelopmentPractice: Corresponds to CGSC-1:2024 subdomain 1-6, cybersecurity in
+      information and technology project management.
+    - ThirdPartySecurityAssessment: Corresponds to CGSC-1:2024 subdomain 4-1, third-party
+      cybersecurity.
+    - VerificationAid: Something that helps the person judge whether an approach is genuine.
+    - WorkaroundDetection: Detection of people bypassing a control in order to get their work done.
+
+8.3 Control families (one statement can record a whole family as absent)
+
+    - CaptureAccessibilityControl = AccessibleCapture, EquivalentAccessibleAlternative. Control
+      families that let a person complete an active capture task themselves, either because the
+      capture is made accessible or because an equivalent route is offered that they can complete
+      without help. Blocking set for the limited authentication involvement condition. Completion by
+      another person on their behalf is not a member, because the check then reads the other person.
+    - ContactVerificationControl = AuthoritativeSupportChannel, PartyIdentityVerification. Control
+      families that establish the identity of an external party or remove the need for the user to
+      establish it. Blocking set for the unverified contact channel condition.
+    - DataLifecycleControl = RetentionLimitEnforcement, SecureDisposalProcedure. Control families
+      that bound the lifetime of stored data. Blocking set for the unmanaged disposal condition.
+    - InterfaceAccessibilityControl = AccessibleInterfaceDesign, EquivalentAccessibleAlternative,
+      SupervisedDelegation. Control families that make a participatory interface operable by users
+      with reduced sensory, motor or cognitive capability. Blocking set for the poor participatory
+      interface condition.
+    - PasswordControl = MultiFactorAuthentication, PasswordStrengthEnforcement. Control families
+      that reduce dependence on the strength of a human-chosen secret. Blocking set for the
+      unprotected password authentication condition.
+
+PART 9. WORDS OF A DOCUMENT AND THE TERM THEY ALLOW: EXAMPLES
+=============================================================
+
+- "the report mentions a password"  ->  an AuthenticationMechanism that requiresTask a
+  CredentialEntry
+- "staff could take over manually"  ->  the service mitigatedBy ManualOverride
+- "alarms would have caught the change"  ->  the service monitoredBy AnomalyAlerting
+- "watching the console is a shift duty"  ->  the service mitigatedBy ActiveMonitoringTask
+- "a worker set the level back"  ->  the person holdsAuthority Authority_OperationalControl
+- "the officer can share a case with an outside party"  ->  the person holdsAuthority
+  Authority_DataRelease
+- "a GPS coordinate is captured"  ->  the flow hasDataCategory LocationData
+- "stored on a third party storage host"  ->  a DataStore providedBy a CloudServiceProvider; the
+  flow to it crossesBoundary ServiceToCloud
+- "files exceeding the retention period are deleted"  ->  the store mitigatedBy
+  RetentionLimitEnforcement
+- "only this officer has the privilege to delete"  ->  an AccessGrant with hasAccessScope
+  Scope_Privileged, grantedTo that officer
+- "the security measures are: ..." (a list with no second factor)  ->  ABSENT
+  MultiFactorAuthentication on the mechanism, by rule A3, clause (d)
+- the document says nothing about removable media  ->  nothing is written; "not assessable", by
+  rule A3, clause (c)
+
+- "alarms would have caught the change in the pH level" (no sensor is named)  ->  one SensingDevice
+  for the measuring function, flagged, by rule A1, clause (b)
+- "a worker happened to check the levels"  ->  ABSENT ActiveMonitoringTask on the service: a check
+  made by chance is not a task that the workflow requires, by rule A3, clause (f)
+- the form answers "yes" to a question on a privacy notice, and the only notice named is a general
+  one that is older than the system  ->  ABSENT UnderstandablePurposeNotice on the flow, by rule
+  A3, clause (f); the note gives the other reading
+- an official is reported as saying that monitoring works, and the author writes that the check
+  was made by chance  ->  the account of the author is asserted, by rule A5, clause (a)
+
+The examples show the kind of match that is allowed. They are not a list to search for. The meaning
+of each term in Parts 5 to 8 decides.
